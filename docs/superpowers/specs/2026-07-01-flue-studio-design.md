@@ -101,7 +101,13 @@ CREATE TABLE runs (
 );
 ```
 
-**Sqlite is an index, not a mirror.** Conversation transcripts live in flue's durable agent instances (keyed by session id; `useFlueAgent({ name, id })` reloads them, `historyReady` signals snapshot load). Run status/output/events live in flue's run records, fetched via `client.runs`. Studio stores only what flue can't list: which sessions exist (with titles/timestamps) and which runs were launched. Trade-off: if flue dev storage is wiped, old sessions open empty — the UI shows a "history unavailable" state with a delete option.
+**Sqlite is an index, not a mirror.** This was verified against flue's docs and runtime before committing to it:
+
+- `client.agents.history(name, id)` returns a full materialized conversation snapshot — both user and assistant messages, with complete render-ready parts (`text`, `reasoning`, `dynamic-tool`, `file`); `client.agents.observe()` provides the same as live state.
+- `useFlueAgent({ name, id })` "reconstructs its transcript from durable events, then follows new events"; `historyReady` signals the full canonical snapshot has loaded.
+- Storage is genuinely durable in dev: the node target persists via `node:sqlite`-backed stores inside `@flue/runtime`; the cloudflare target persists Durable Object state in `.wrangler/state` on disk. Both survive `flue dev` restarts.
+
+So studio stores only what flue can't list: which sessions exist (with titles/timestamps) and which runs were launched. Residual trade-off: if the user manually deletes flue's local state (`.wrangler/state` or the runtime db), indexed sessions open empty — the UI shows a "history unavailable" state with a delete option.
 
 ## UI
 
