@@ -1,0 +1,32 @@
+{
+  "name": "flue-studio",
+  "version": "0.1.0",
+  "description": "Local web UI for flue agents and workflows",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "flue-studio": "./dist/cli.js" },
+  "files": ["dist"],
+  "engines": { "node": ">=22.19.0" },
+  "scripts": {
+    "build": "tsup && npm --prefix ui run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@flue/sdk": "^1.0.0-beta.3",
+    "@hono/node-server": "^1.13.0",
+    "@valibot/to-json-schema": "^1.0.0",
+    "hono": "^4.6.0",
+    "jiti": "^2.4.0"
+  },
+  "devDependencies": {
+    "@flue/cli": "^1.0.0-beta.5",
+    "@flue/runtime": "^1.0.0-beta.5",
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "valibot": "^1.0.0",
+    "vitest": "^3.0.0"
+  }
+}
