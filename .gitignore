@@ -2,3 +2,4 @@ node_modules/
 dist/
 .flue-studio/
 *.tsbuildinfo
+*.tgz
