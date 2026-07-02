@@ -3,3 +3,8 @@ dist/
 .flue-studio/
 *.tsbuildinfo
 *.tgz
+examples/*/node_modules/
+examples/*/.env
+examples/*/.flue-studio/
+examples/*/dist/
+examples/*/.flue/
