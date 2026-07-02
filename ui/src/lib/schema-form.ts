@@ -4,7 +4,7 @@ export interface FieldSpec {
   required: boolean;
 }
 
-const PRIMITIVES = new Set(['string', 'number', 'boolean']);
+const PRIMITIVES = new Set(['string', 'number', 'boolean', 'integer']);
 
 export function schemaToFields(schema: Record<string, unknown> | null): FieldSpec[] | null {
   if (!schema || schema.type !== 'object') return null;
@@ -14,7 +14,8 @@ export function schemaToFields(schema: Record<string, unknown> | null): FieldSpe
   const fields: FieldSpec[] = [];
   for (const [key, prop] of Object.entries(properties)) {
     if (typeof prop.type !== 'string' || !PRIMITIVES.has(prop.type)) return null;
-    fields.push({ key, type: prop.type as FieldSpec['type'], required: required.has(key) });
+    const fieldType: FieldSpec['type'] = prop.type === 'integer' ? 'number' : (prop.type as FieldSpec['type']);
+    fields.push({ key, type: fieldType, required: required.has(key) });
   }
   return fields;
 }

@@ -16,6 +16,16 @@ describe('schemaToFields', () => {
     ]);
   });
 
+  it('maps integer type to number field', () => {
+    expect(
+      schemaToFields({
+        type: 'object',
+        properties: { guests: { type: 'integer' } },
+        required: ['guests'],
+      }),
+    ).toEqual([{ key: 'guests', type: 'number', required: true }]);
+  });
+
   it('returns null for null, non-object, or nested schemas', () => {
     expect(schemaToFields(null)).toBeNull();
     expect(schemaToFields({ type: 'string' })).toBeNull();
@@ -34,5 +44,14 @@ describe('buildInput', () => {
     })!;
     expect(buildInput(fields, { text: 'hi', times: '3', loud: true })).toEqual({ text: 'hi', times: 3, loud: true });
     expect(buildInput(fields, { text: 'hi', times: '', loud: false })).toEqual({ text: 'hi', loud: false });
+  });
+
+  it('coerces integer fields as numbers', () => {
+    const fields = schemaToFields({
+      type: 'object',
+      properties: { guests: { type: 'integer' } },
+      required: ['guests'],
+    })!;
+    expect(buildInput(fields, { guests: '4' })).toEqual({ guests: 4 });
   });
 });
