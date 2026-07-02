@@ -68,6 +68,13 @@ export function spawnFlueDev(opts: { projectRoot: string; port: number }): FlueD
     cwd: opts.projectRoot,
     stdio: ['ignore', 'pipe', 'pipe'],
     env: process.env,
+    // Since Node's CVE-2024-27980 fix, spawning a .cmd shim on Windows
+    // requires shell: true or it throws EINVAL. bin/args here are generated
+    // internally (never user input), so shelling out is safe.
+    shell: process.platform === 'win32',
+  });
+  child.on('error', (err) => {
+    console.error(`[flue] failed to start: ${err.message}`);
   });
   prefixPipe(child.stdout, process.stdout);
   prefixPipe(child.stderr, process.stderr);

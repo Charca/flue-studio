@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
-import { parseCliArgs } from './cli-args.ts';
+import { normalizeBasePath, parseCliArgs } from './cli-args.ts';
 import { createStudioApp } from './server/app.ts';
 import { detectFlueBase, getFreePort, spawnFlueDev, waitForHttp, type FlueDevHandle } from './server/flue-process.ts';
 import { resolveProject } from './server/project.ts';
@@ -44,7 +44,7 @@ async function main(): Promise<void> {
   try {
     await waitForHttp(flueUrl);
 
-    let flueBase = opts.base;
+    let flueBase = opts.base ? normalizeBasePath(opts.base) : undefined;
     if (!flueBase) {
       const detected = await detectFlueBase(flueUrl);
       if (!detected) console.warn('flue-studio: could not detect the flue mount path; assuming "/". Pass --base if agents 404.');
@@ -68,7 +68,16 @@ async function main(): Promise<void> {
       console.log(`flue-studio: running at ${url}`);
       if (opts.open) openBrowser(url);
     });
+    server.on('error', (err: NodeJS.ErrnoException) => {
+      if (shuttingDown) return;
+      shuttingDown = true;
+      console.error(`flue-studio: ${err.message}`);
+      handle?.stop();
+      store.close();
+      process.exit(1);
+    });
   } catch (err) {
+    shuttingDown = true;
     handle?.stop();
     store.close();
     throw err;

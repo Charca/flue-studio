@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { FlueApiError, createFlueClient } from '@flue/sdk';
-import type { AgentDto, ProjectDto, WorkflowDto } from '../shared/types.ts';
+import type { ProjectDto } from '../shared/types.ts';
 import { scanAgents, scanWorkflows } from './discovery.ts';
 import { createFlueProxy } from './proxy.ts';
 import { createUiHandler } from './static.ts';

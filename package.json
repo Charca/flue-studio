@@ -9,6 +9,7 @@
   "engines": { "node": ">=22.19.0" },
   "scripts": {
     "build": "tsup && npm --prefix ui run build",
+    "prepack": "npm run build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

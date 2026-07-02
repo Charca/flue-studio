@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { gzipSync } from 'node:zlib';
 import { Hono } from 'hono';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createFlueProxy } from '../src/server/proxy.ts';
@@ -84,5 +85,19 @@ describe('createFlueProxy', () => {
       rest += new TextDecoder().decode(value);
     }
     expect(rest).toContain('data: two');
+  });
+
+  it('does not forward content-encoding for a body undici already decompressed', async () => {
+    const original = 'hello from upstream';
+    const url = await upstream((_req, res) => {
+      const gzipped = gzipSync(Buffer.from(original));
+      res.setHeader('content-encoding', 'gzip');
+      res.setHeader('content-type', 'text/plain');
+      res.end(gzipped);
+    });
+    const res = await appWith(url).request('/flue/agents/pirate/s1');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-encoding')).toBeNull();
+    expect(await res.text()).toBe(original);
   });
 });
