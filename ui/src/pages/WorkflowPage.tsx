@@ -13,7 +13,17 @@ export default function WorkflowPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    api.runs(workflowName).then(setRuns).catch(() => setRuns([]));
+    let ignore = false;
+    api.runs(workflowName)
+      .then((r) => {
+        if (!ignore) setRuns(r);
+      })
+      .catch(() => {
+        if (!ignore) setRuns([]);
+      });
+    return () => {
+      ignore = true;
+    };
   }, [workflowName, runId]);
 
   const workflow = workflows.find((w) => w.name === workflowName);
