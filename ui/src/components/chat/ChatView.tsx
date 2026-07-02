@@ -1,4 +1,5 @@
 import { useFlueAgent } from '@flue/react';
+import { Bot } from 'lucide-react';
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -7,8 +8,11 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from '../ui/message-scroller.tsx';
+import { Message, MessageAvatar, MessageContent, MessageHeader } from '../ui/message.tsx';
+import { Avatar, AvatarFallback } from '../ui/avatar.tsx';
+import { Marker, MarkerContent, MarkerIcon } from '../ui/marker.tsx';
+import { Spinner } from '../ui/spinner.tsx';
 import { api } from '../../lib/api.ts';
-import { cn } from '../../lib/utils.ts';
 import Composer from './Composer.tsx';
 import MessagePartView from './MessagePartView.tsx';
 
@@ -52,19 +56,38 @@ export default function ChatView({
               )}
               {agent.messages.map((message) => (
                 <MessageScrollerItem key={message.id} messageId={message.id} scrollAnchor={message.role === 'user'}>
-                  <div
-                    className={cn(
-                      'rounded-lg px-3 py-2',
-                      message.role === 'user' ? 'ml-12 bg-primary text-primary-foreground' : 'mr-12 bg-muted/40',
+                  <Message align={message.role === 'user' ? 'end' : 'start'}>
+                    {message.role === 'assistant' && (
+                      <MessageAvatar>
+                        <Avatar className="size-7">
+                          <AvatarFallback>
+                            <Bot className="size-4" />
+                          </AvatarFallback>
+                        </Avatar>
+                      </MessageAvatar>
                     )}
-                  >
-                    {message.parts.map((part, i) => (
-                      <MessagePartView key={i} part={part} />
-                    ))}
-                  </div>
+                    <MessageContent>
+                      {message.role === 'assistant' && <MessageHeader>{agentName}</MessageHeader>}
+                      {message.parts.map((part, i) => (
+                        <MessagePartView key={i} part={part} role={message.role} />
+                      ))}
+                    </MessageContent>
+                  </Message>
                 </MessageScrollerItem>
               ))}
-              {agent.error && <p className="text-sm text-destructive">{agent.error.message}</p>}
+              {agent.status === 'submitted' && (
+                <Marker role="status">
+                  <MarkerIcon>
+                    <Spinner className="size-3.5" />
+                  </MarkerIcon>
+                  <MarkerContent className="shimmer">Waiting for {agentName}…</MarkerContent>
+                </Marker>
+              )}
+              {agent.error && (
+                <Marker role="status">
+                  <MarkerContent className="text-destructive">{agent.error.message}</MarkerContent>
+                </Marker>
+              )}
             </MessageScrollerContent>
           </MessageScrollerViewport>
           <MessageScrollerButton />
