@@ -27,6 +27,12 @@ Studio finds `flue.config.ts`, starts `flue dev` for you, and opens http://local
   and explains how to enable them.
 - Requires Node >= 22.19.
 
+## Examples
+
+The [examples/](examples/) folder contains five standalone flue projects for
+trying studio — from a minimal agent+workflow to a multi-agent project with
+skills, tools, and auth. See [examples/README.md](examples/README.md).
+
 ## Development
 
     npm install && npm --prefix ui install
