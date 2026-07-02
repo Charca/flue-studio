@@ -17,6 +17,19 @@ async function main(): Promise<void> {
   const store = new StudioStore(path.join(ensureDataDir(project.root), 'studio.db'));
 
   let handle: FlueDevHandle | undefined;
+  let server: ReturnType<typeof serve> | undefined;
+  let shuttingDown = false;
+  const shutdown = () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    server?.close();
+    handle?.stop();
+    store.close();
+    process.exit(0);
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+
   let flueUrl = opts.url;
   if (!flueUrl) {
     const port = await getFreePort();
@@ -27,41 +40,39 @@ async function main(): Promise<void> {
       console.error(`flue-studio: flue dev exited with code ${code ?? 'unknown'}`);
     });
   }
-  await waitForHttp(flueUrl);
 
-  let flueBase = opts.base;
-  if (!flueBase) {
-    const detected = await detectFlueBase(flueUrl);
-    if (!detected) console.warn('flue-studio: could not detect the flue mount path; assuming "/". Pass --base if agents 404.');
-    flueBase = detected ?? '/';
-  }
-  console.log(`flue-studio: flue API at ${flueUrl} (base ${flueBase})`);
+  try {
+    await waitForHttp(flueUrl);
 
-  const uiDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ui');
-  const app = createStudioApp({
-    project,
-    store,
-    flueUrl,
-    flueBase,
-    headers: opts.headers,
-    spawned: handle !== undefined,
-    uiDir,
-  });
+    let flueBase = opts.base;
+    if (!flueBase) {
+      const detected = await detectFlueBase(flueUrl);
+      if (!detected) console.warn('flue-studio: could not detect the flue mount path; assuming "/". Pass --base if agents 404.');
+      flueBase = detected ?? '/';
+    }
+    console.log(`flue-studio: flue API at ${flueUrl} (base ${flueBase})`);
 
-  const server = serve({ fetch: app.fetch, port: opts.port }, () => {
-    const url = `http://localhost:${opts.port}`;
-    console.log(`flue-studio: running at ${url}`);
-    if (opts.open) openBrowser(url);
-  });
+    const uiDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ui');
+    const app = createStudioApp({
+      project,
+      store,
+      flueUrl,
+      flueBase,
+      headers: opts.headers,
+      spawned: handle !== undefined,
+      uiDir,
+    });
 
-  const shutdown = () => {
-    server.close();
+    server = serve({ fetch: app.fetch, port: opts.port }, () => {
+      const url = `http://localhost:${opts.port}`;
+      console.log(`flue-studio: running at ${url}`);
+      if (opts.open) openBrowser(url);
+    });
+  } catch (err) {
     handle?.stop();
     store.close();
-    process.exit(0);
-  };
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
+    throw err;
+  }
 }
 
 main().catch((err) => {
