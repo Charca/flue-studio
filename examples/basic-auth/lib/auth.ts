@@ -1,6 +1,6 @@
 import type { Context, Next } from 'hono';
 
-const expectedToken = () => process.env.EXAMPLE_TOKEN ?? 'letmein';
+const expectedToken = () => process.env.EXAMPLE_TOKEN || 'letmein';
 
 /**
  * Bearer-token guard for agent and workflow routes. Studio callers pass the

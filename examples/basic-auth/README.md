@@ -16,3 +16,5 @@ Without the header — chat and workflow runs fail with 401s surfaced in the UI:
 With the header — everything works:
 
     npx flue-studio --header "Authorization: Bearer letmein"
+
+Change the token by setting EXAMPLE_TOKEN in .env.
