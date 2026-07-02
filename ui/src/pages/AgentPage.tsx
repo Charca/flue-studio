@@ -11,10 +11,16 @@ export default function AgentPage() {
   const [session, setSession] = useState<SessionDto | null>(null);
 
   useEffect(() => {
+    let ignore = false;
     setSession(null);
     if (sessionId) {
-      api.sessions(agentName).then((all) => setSession(all.find((s) => s.id === sessionId) ?? null));
+      api.sessions(agentName).then((all) => {
+        if (!ignore) setSession(all.find((s) => s.id === sessionId) ?? null);
+      });
     }
+    return () => {
+      ignore = true;
+    };
   }, [agentName, sessionId]);
 
   const agent = agents.find((a) => a.name === agentName);
