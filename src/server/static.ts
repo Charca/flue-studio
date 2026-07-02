@@ -14,6 +14,18 @@ const MIME: Record<string, string> = {
   '.map': 'application/json',
 };
 
+/**
+ * Locate the built UI relative to the running entry file. Packaged installs
+ * run dist/cli.js, so the UI sits beside it at <dir>/ui; running the source
+ * via tsx puts the entry at src/, so fall back to <dir>/../dist/ui.
+ */
+export function resolveUiDir(entryDir: string): string | undefined {
+  for (const candidate of [path.join(entryDir, 'ui'), path.join(entryDir, '..', 'dist', 'ui')]) {
+    if (fs.existsSync(path.join(candidate, 'index.html'))) return path.resolve(candidate);
+  }
+  return undefined;
+}
+
 export function createUiHandler(uiDir: string): MiddlewareHandler {
   const root = path.resolve(uiDir);
   return async (c, next) => {

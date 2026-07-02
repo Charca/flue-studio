@@ -7,6 +7,7 @@ import { createStudioApp } from './server/app.ts';
 import { detectFlueBase, getFreePort, spawnFlueDev, waitForHttp, type FlueDevHandle } from './server/flue-process.ts';
 import { resolveProject } from './server/project.ts';
 import { StudioStore, ensureDataDir } from './server/store.ts';
+import { resolveUiDir } from './server/static.ts';
 import { openBrowser } from './open-browser.ts';
 
 async function main(): Promise<void> {
@@ -52,7 +53,8 @@ async function main(): Promise<void> {
     }
     console.log(`flue-studio: flue API at ${flueUrl} (base ${flueBase})`);
 
-    const uiDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ui');
+    const uiDir = resolveUiDir(path.dirname(fileURLToPath(import.meta.url)));
+    if (!uiDir) console.warn('flue-studio: built UI not found; API and proxy only. Run `npm run build` (or `npm --prefix ui run dev` for the dev server).');
     const app = createStudioApp({
       project,
       store,
